@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактирование теста - Система тестирования</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%);
+            color: white;
+            padding: 20px;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .btn-back, .btn-logout {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .btn-submit, .btn-add {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .question-list {
+            margin-top: 20px;
+        }
+        
+        .question-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-weight: bold;
+        }
+        
+        .answer-list {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+        
+        .answer-item {
+            padding: 5px 0;
+            color: #555;
+        }
+        
+        .correct {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .answer-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .answer-row input[type="text"] {
+            flex: 1;
+        }
+        
+        .answer-row input[type="checkbox"] {
+            width: auto;
+        }
+        
+        .btn-remove {
+            background: #dc3545;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .add-answer {
+            margin-top: 10px;
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        
+        .checkbox-label input {
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="{{ url_for('teacher_tests') }}" class="btn-back">← Назад к тестам</a>
+            <h2>✏️ Редактирование: {{ test.title }}</h2>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Выйти</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('settings')">⚙️ Настройки теста</button>
+            <button class="tab" onclick="showTab('questions')">🏥 Вопросы</button>
+        </div>
+        
+        <!-- Вкладка настроек -->
+        <div id="settings" class="tab-content active">
+            <form method="POST">
+                <input type="hidden" name="action" value="update_test">
+                
+                <div class="form-group">
+                    <label>Название теста *</label>
+                    <input type="text" name="title" value="{{ test.title }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea name="description">{{ test.description or '' }}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Категория</label>
+                    <input type="text" name="category" value="{{ test.category or '' }}">
+                </div>
+                
+                <div class="row">
+                    <div class="form-group">
+                        <label>Время на тест (мин)</label>
+                        <input type="number" name="time_limit" value="{{ test.time_limit }}" min="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Проходной балл (%)</label>
+                        <input type="number" name="passing_score" value="{{ test.passing_score }}" min="0" max="100">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Количество попыток</label>
+                    <input type="number" name="attempts_allowed" value="{{ test.attempts_allowed }}" min="1">
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="is_active" {{ 'checked' if test.is_active else '' }}>
+                        Тест активен (доступен для прохождения)
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn-submit">Сохранить настройки</button>
+            </form>
+        </div>
+        
+        <!-- Вкладка вопросов -->
+        <div id="questions" class="tab-content">
+            <h3>Добавить новый вопрос</h3>
+            <form method="POST" style="margin-bottom: 30px;">
+                <input type="hidden" name="action" value="add_question">
+                
+                <div class="form-group">
+                    <label>Текст вопроса</label>
+                    <textarea name="question_text" required placeholder="Введите текст вопроса..."></textarea>
+                </div>
+                
+                <div class="row">
+                    <div class="form-group">
+                        <label>Тип вопроса</label>
+                        <select name="question_type" id="question_type" onchange="toggleAnswerFields()">
+                            <option value="single">Одиночный выбор</option>
+                            <option value="multiple">Множественный выбор</option>
+                            <option value="text">Текстовый ответ</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Баллы за вопрос</label>
+                        <input type="number" name="points" value="1" min="1">
+                    </div>
+                </div>
+                
+                <div id="multiple_answers_section">
+                    <label>Варианты ответов</label>
+                    <div id="answers_container">
+                        <div class="answer-row">
+                            <input type="text" name="answer_text[]" placeholder="Вариант ответа">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="is_correct" value="0">
+                                Правильный
+                            </label>
+                        </div>
+                        <div class="answer-row">
+                            <input type="text" name="answer_text[]" placeholder="Вариант ответа">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="is_correct" value="1">
+                                Правильный
+                            </label>
+                        </div>
+                    </div>
+                    <div class="add-answer" onclick="addAnswerField()">+ Добавить вариант ответа</div>
+                </div>
+                
+                <div id="text_answer_section" style="display: none;">
+                    <div class="form-group">
+                        <label>Правильный ответ (эталон)</label>
+                        <input type="text" name="correct_answer" placeholder="Введите правильный ответ">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-add" style="margin-top: 20px;">➕ Добавить вопрос</button>
+            </form>
+            
+            <h3>Существующие вопросы</h3>
+            <div class="question-list">
+                {% for q in questions %}
+                <div class="question-item">
+                    <div class="question-header">
+                        <span class="question-text">{{ q.question_text }}</span>
+                        <form method="POST" style="display: inline;" onsubmit="return confirm('Удалить вопрос?')">
+                            <input type="hidden" name="action" value="delete_question">
+                            <input type="hidden" name="question_id" value="{{ q.id }}">
+                            <button type="submit" class="btn-delete">🗑️ Удалить</button>
+                        </form>
+                    </div>
+                    <div>Тип: {{ q.question_type }} | Баллов: {{ q.points }}</div>
+                </div>
+                {% else %}
+                <p>Вопросов пока нет. Добавьте первый вопрос!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function toggleAnswerFields() {
+            const type = document.getElementById('question_type').value;
+            const multipleSection = document.getElementById('multiple_answers_section');
+            const textSection = document.getElementById('text_answer_section');
+            
+            if (type === 'text') {
+                multipleSection.style.display = 'none';
+                textSection.style.display = 'block';
+            } else {
+                multipleSection.style.display = 'block';
+                textSection.style.display = 'none';
+            }
+        }
+        
+        function addAnswerField() {
+            const container = document.getElementById('answers_container');
+            const index = container.children.length;
+            const newRow = document.createElement('div');
+            newRow.className = 'answer-row';
+            newRow.innerHTML = `
+                <input type="text" name="answer_text[]" placeholder="Вариант ответа">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="is_correct" value="${index}">
+                    Правильный
+                </label>
+                <button type="button" class="btn-remove" onclick="this.parentElement.remove()">✖️</button>
+            `;
+            container.appendChild(newRow);
+        }
+        
+        // Инициализация
+        toggleAnswerFields();
+    </script>
+</body>
+</html>

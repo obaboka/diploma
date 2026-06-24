@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результат теста - Система тестирования</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .result-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .result-title {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .score-details {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .pass {
+            color: #28a745;
+        }
+        
+        .fail {
+            color: #dc3545;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            margin: 10px;
+            border: none;
+            border-radius: 25px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-primary:hover, .btn-secondary:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="result-container">
+        {% if result.is_passed %}
+            <div class="result-icon">🎉</div>
+            <div class="result-title pass">Поздравляем!</div>
+            <div class="score pass">{{ result.percentage }}%</div>
+            <div class="score-details">
+                Вы набрали {{ result.score }} из {{ result.max_score }} баллов
+            </div>
+            <div>Тест успешно сдан!</div>
+        {% else %}
+            <div class="result-icon">😔</div>
+            <div class="result-title fail">Тест не сдан</div>
+            <div class="score fail">{{ result.percentage }}%</div>
+            <div class="score-details">
+                Вы набрали {{ result.score }} из {{ result.max_score }} баллов
+            </div>
+            <div>Проходной балл: {{ result.passing_score }}%</div>
+        {% endif %}
+        
+        <div style="margin-top: 30px;">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">На главную</a>
+            <a href="{{ url_for('view_test', test_id=result.test_id) }}" class="btn btn-secondary">Пройти заново</a>
+        </div>
+    </div>
+</body>
+</html>

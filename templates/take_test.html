@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прохождение теста - Система тестирования</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%);
+            color: white;
+            padding: 15px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .timer {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 80px auto 30px;
+            padding: 0 20px;
+        }
+        
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1976D2;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: #1976D2;
+        }
+        
+        .question-points {
+            color: #888;
+            font-size: 14px;
+        }
+        
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .answer-option {
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .answer-option:hover {
+            background: #e9ecef;
+        }
+        
+        .answer-option input {
+            margin-right: 10px;
+        }
+        
+        .answer-option label {
+            cursor: pointer;
+        }
+        
+        .text-answer {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .text-answer:focus {
+            outline: none;
+            border-color: #1976D2;
+        }
+        
+        .submit-bar {
+            background: white;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .btn-submit {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .btn-save {
+            padding: 12px 30px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .progress {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h3>{{ result.title }}</h3>
+            <div class="timer" id="timer">Загрузка...</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="progress" id="progress">
+            Вопрос 1 из {{ questions|length }}
+        </div>
+        
+        <form method="POST" action="{{ url_for('submit_test', result_id=result_id) }}" id="testForm">
+            {% for item in questions %}
+            <div class="question-card" data-question-id="{{ item.question.id }}" data-question-type="{{ item.question.question_type }}">
+                <div class="question-header">
+                    <span class="question-number">Вопрос {{ loop.index }}</span>
+                    <span class="question-points">Баллов: {{ item.question.points }}</span>
+                </div>
+                <div class="question-text">{{ item.question.question_text }}</div>
+                
+                {% if item.question.question_type == 'single' %}
+                    {% for answer in item.answers %}
+                    <div class="answer-option">
+                        <input type="radio" name="question_{{ item.question.id }}" value="{{ answer.id }}" id="q{{ item.question.id }}_a{{ answer.id }}">
+                        <label for="q{{ item.question.id }}_a{{ answer.id }}">{{ answer.answer_text }}</label>
+                    </div>
+                    {% endfor %}
+                
+                {% elif item.question.question_type == 'multiple' %}
+                    {% for answer in item.answers %}
+                    <div class="answer-option">
+                        <input type="checkbox" name="question_{{ item.question.id }}" value="{{ answer.id }}" id="q{{ item.question.id }}_a{{ answer.id }}">
+                        <label for="q{{ item.question.id }}_a{{ answer.id }}">{{ answer.answer_text }}</label>
+                    </div>
+                    {% endfor %}
+                
+                {% elif item.question.question_type == 'text' %}
+                    <textarea class="text-answer" name="question_{{ item.question.id }}" rows="4" placeholder="Введите ваш ответ..."></textarea>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <div class="submit-bar">
+                <button type="button" class="btn-save" onclick="saveProgress()">💾 Сохранить прогресс</button>
+                <button type="submit" class="btn-submit" onclick="return confirm('Вы уверены, что хотите завершить тест?')">✅ Завершить тест</button>
+            </div>
+        </form>
+    </div>
+    
+    <script>
+        // Таймер
+        let timeLimit = {{ result.time_limit }};
+        let timeSpent = 0;
+        let timerInterval;
+        
+        function startTimer() {
+            if (timeLimit > 0) {
+                timerInterval = setInterval(function() {
+                    timeSpent++;
+                    let remaining = timeLimit * 60 - timeSpent;
+                    if (remaining <= 0) {
+                        clearInterval(timerInterval);
+                        alert('Время вышло! Тест будет автоматически завершен.');
+                        document.getElementById('testForm').submit();
+                    } else {
+                        let minutes = Math.floor(remaining / 60);
+                        let seconds = remaining % 60;
+                        document.getElementById('timer').textContent = 
+                            `⏱️ Осталось: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+                    }
+                }, 1000);
+            } else {
+                document.getElementById('timer').textContent = '⏱️ Без ограничения времени';
+            }
+        }
+        
+        // Сохранение прогресса в localStorage
+        function saveProgress() {
+            const formData = new FormData(document.getElementById('testForm'));
+            const answers = {};
+            for (let pair of formData.entries()) {
+                if (answers[pair[0]]) {
+                    if (!Array.isArray(answers[pair[0]])) {
+                        answers[pair[0]] = [answers[pair[0]]];
+                    }
+                    answers[pair[0]].push(pair[1]);
+                } else {
+                    answers[pair[0]] = pair[1];
+                }
+            }
+            localStorage.setItem('test_progress_{{ result_id }}', JSON.stringify(answers));
+            alert('Прогресс сохранен!');
+        }
+        
+        // Загрузка сохраненного прогресса
+        function loadProgress() {
+            const saved = localStorage.getItem('test_progress_{{ result_id }}');
+            if (saved) {
+                const answers = JSON.parse(saved);
+                for (let [name, value] of Object.entries(answers)) {
+                    const inputs = document.querySelectorAll(`[name="${name}"]`);
+                    if (inputs.length > 1) {
+                        inputs.forEach(input => {
+                            if (Array.isArray(value) && value.includes(input.value)) {
+                                input.checked = true;
+                            } else if (input.value === value) {
+                                input.checked = true;
+                            }
+                        });
+                    } else if (inputs[0]) {
+                        if (inputs[0].type === 'checkbox') {
+                            inputs[0].checked = value;
+                        } else if (inputs[0].type === 'radio') {
+                            inputs[0].checked = true;
+                        } else if (inputs[0].tagName === 'TEXTAREA') {
+                            inputs[0].value = value;
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Обновление прогресса вопросов
+        function updateProgress() {
+            const questions = document.querySelectorAll('.question-card');
+            let answered = 0;
+            questions.forEach(q => {
+                const inputs = q.querySelectorAll('input, textarea');
+                let hasAnswer = false;
+                inputs.forEach(input => {
+                    if (input.type === 'radio' || input.type === 'checkbox') {
+                        if (input.checked) hasAnswer = true;
+                    } else if (input.value && input.value.trim() !== '') {
+                        hasAnswer = true;
+                    }
+                });
+                if (hasAnswer) answered++;
+            });
+            document.getElementById('progress').textContent = 
+                `Отвечено на ${answered} из ${questions.length} вопросов`;
+        }
+        
+        // Отслеживание изменений
+        document.querySelectorAll('input, textarea').forEach(el => {
+            el.addEventListener('change', updateProgress);
+            el.addEventListener('keyup', updateProgress);
+        });
+        
+        // Автосохранение каждые 30 секунд
+        setInterval(saveProgress, 30000);
+        
+        loadProgress();
+        updateProgress();
+        startTimer();
+    </script>
+</body>
+</html>
